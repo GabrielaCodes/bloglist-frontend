@@ -1,6 +1,7 @@
 
-import { test, expect, beforeEach, describe } from '@playwright/test'
+import { test, expect } from '@playwright/test'
 
+const { beforeEach, describe } = test
 const login = async (page, username = 'testuser', password = 'password123') => {
   await page.locator('input').nth(0).fill(username)
   await page.locator('input[type="password"]').fill(password)
@@ -88,18 +89,16 @@ describe('Blog app', () => {
     })
 
     // Exercise 5.19
-    test('a new blog can be created', async ({ page }) => {
-      await createBlog(page, 'Testing with Playwright')
+   test('a new blog can be created', async ({ page }) => {
+  await createBlog(page, 'Testing with Playwright')
 
-      await expect(
-        page.getByText('Testing with Playwright')
-      ).toBeVisible()
+  const blog = page.locator('.blog').filter({
+    hasText: 'Testing with Playwright'
+  })
 
-      await expect(
-        page.getByText('Test Author')
-      ).toBeVisible()
-    })
-
+  await expect(blog).toBeVisible()
+  await expect(blog).toContainText('Test Author')
+})
     // Exercise 5.20
     test('a blog can be liked', async ({ page }) => {
       await createBlog(page, 'Testing likes')
